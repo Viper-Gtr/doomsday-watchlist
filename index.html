@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doomsday Watchlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Cinzel:wght@700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: knapp, faktenreich, Kino-Countdown
+   IDEA: Missionsakte vor dem Einsatz – Checkliste mit Stempel
+   PICTURE: großer Fortschrittsring + Countdown bis 18.12.
+   COLOUR and TYPE: Doom-Grün auf Metall-Schwarz, Big Shoulders + Inter
+   LAYOUT: Kopfband mit Ring, Filter, Liste in Karten */
+:root{color-scheme:dark;--bg:#0c1210;--panel:#141c19;--line:#26332e;--ink:#e8efe9;--mute:#9fb0a7;--g:#2fd27a;--g2:#1a7a4a;--gold:#d8b45a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Big Shoulders Display",Impact,sans-serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.hero{background:radial-gradient(ellipse at 75% 30%,#123826 0,transparent 60%),linear-gradient(180deg,#0f1915,#0c1210);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+h1{font-size:clamp(40px,6vw,64px);line-height:1;margin:0 0 12px;font-weight:900;text-wrap:balance}
+h1 span{color:var(--g)}
+.lead{color:var(--mute);max-width:60ch;margin:0}
+.ringbox{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ring{position:relative;width:200px;height:200px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .num{font-size:52px;line-height:1;font-weight:900}
+.ring small{color:var(--mute);font-size:13px}
+.cd{text-align:center}.cd .num{font-size:56px;color:var(--gold);line-height:1;font-weight:900}.cd small{color:var(--mute);font-size:13px;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+button.f{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+button.f[aria-pressed=true]{background:var(--g);color:#06140c;border-color:var(--g)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.reset{margin-left:auto;background:none!important;color:var(--mute)!important}
+h2{font-size:32px;margin:28px 0 4px;font-weight:700}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.list{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:opacity .25s}
+.card.done{opacity:.55}
+.card summary{list-style:none;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
+.card summary::-webkit-details-marker{display:none}
+.card input{width:26px;height:26px;accent-color:var(--g);margin:0 auto;cursor:pointer}
+.t{font-weight:600;font-size:17px}.t em{font-style:normal;color:var(--mute);font-weight:400;font-size:14px;margin-left:6px;white-space:nowrap}
+.tag{font-size:12px;padding:3px 9px;border-radius:10px;white-space:nowrap;font-weight:600}
+.p{background:#123a25;color:var(--g)}.e{background:#3a3112;color:var(--gold)}.b{background:#22282f;color:#a9b8c9}
+.body{padding:0 16px 16px 70px;display:grid;gap:8px;font-size:15px}
+.body b{color:var(--g);font-weight:600}
+.card summary::after{content:"▾";color:var(--mute);grid-column:3;justify-self:end;display:none}
+.note{color:var(--mute);font-size:13px;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+main{counter-reset:seen}
+.sortw{display:flex;gap:10px;align-items:center;margin:-8px 0 16px;flex-wrap:wrap}.sortw label{font-weight:600}
+.sortw select{min-height:44px;font:16px Inter,sans-serif;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.pos{color:var(--mute);font-weight:400;margin-right:6px}
+.card input:checked{counter-increment:seen}
+.tally{position:sticky;bottom:0;margin:20px calc(-1*max(5vw,16px)) 0;padding:14px max(5vw,16px);background:rgba(12,18,16,.95);border-top:1px solid var(--line);font-weight:600;text-align:center}
+.tally::before{content:"Gesehen: " counter(seen) " von 23";color:var(--g)}
+@media(max-width:700px){.top{grid-template-columns:1fr}.ring{width:160px;height:160px}.ring .num{font-size:42px}.body{padding-left:16px}.reset{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Doomsday-Stil: Stahlplatten, Nietkanten, grünes Energieglühen, Gold */
+body{background:radial-gradient(ellipse 120% 60% at 50% -10%,#0f3a24 0,transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 7px),#060908}
+h1,h2{font-family:Cinzel,Georgia,serif;letter-spacing:.02em}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 80% 40%,rgba(47,210,122,.22) 0,transparent 45%),linear-gradient(180deg,#0d1612,#070b09);border-bottom:2px solid #6b5a2a;box-shadow:inset 0 -1px 0 #d8b45a55}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,transparent,var(--g),transparent);opacity:.7}
+h1{font-weight:900;background:linear-gradient(180deg,#ffffff 0%,#c9d3ce 45%,#7d8a84 55%,#e9efec 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{background:linear-gradient(180deg,#b9ffd6,#2fd27a 55%,#13843f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(47,210,122,.55))}
+h2{color:#dfe7e2;border-bottom:1px solid #2a3832;padding-bottom:6px}
+h2::before{content:"◆ ";color:var(--gold);font-size:.6em;vertical-align:.2em}
+.ring circle:last-child{filter:drop-shadow(0 0 6px rgba(47,210,122,.8))}
+.cd .num{text-shadow:0 0 18px rgba(216,180,90,.35)}
+.card{position:relative;background:linear-gradient(180deg,#1a2420,#111915);border:1px solid #2c3b34;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 10px rgba(0,0,0,.4)}
+.card::before,.card::after{content:"";position:absolute;top:8px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c9d3ce,#4a5650);pointer-events:none}
+.card::before{left:8px}.card::after{right:8px}
+.card[open]{border-color:#2fd27a66;box-shadow:0 0 0 1px #2fd27a22,0 0 22px rgba(47,210,122,.12)}
+.card.done{opacity:.5;filter:saturate(.6)}
+.tag.p{background:#0f3a24;color:#7dffb3;box-shadow:0 0 8px rgba(47,210,122,.35)}
+button.f{background:linear-gradient(180deg,#1c2622,#121a17);border-color:#34443d}
+button.f[aria-pressed=true]{background:linear-gradient(180deg,#5ef0a0,#1fae5f);box-shadow:0 0 14px rgba(47,210,122,.5)}
+.sortw select{background:linear-gradient(180deg,#1c2622,#121a17);border-color:#34443d}
+.tally{background:linear-gradient(180deg,rgba(20,30,26,.97),rgba(8,12,10,.97));border-top:2px solid #6b5a2a;font-family:"Big Shoulders Display",Impact,sans-serif;font-size:20px;letter-spacing:.04em}
+.tally::before{text-shadow:0 0 10px rgba(47,210,122,.6)}
+@media(prefers-reduced-motion:no-preference){h1 span{animation:pulse 3.5s ease-in-out infinite}@keyframes pulse{50%{filter:drop-shadow(0 0 22px rgba(47,210,122,.85))}}}
+</style></head><body>
+<header class="band hero"><div class="wrap top">
+<div><h1>Bereit für <span>Doomsday</span>?</h1>
+<p class="lead">Hallo liebe Superhero-Family – bald ist es so weit! Am 18. Dezember startet Avengers: Doomsday im Kino. Seid ihr alle bereit? Hier ist alles, was ihr vorher gesehen haben solltet – mit Fakten und dem Warum. Einfach abhaken, euer Fortschritt bleibt auf eurem Handy gespeichert.</p></div>
+<div class="ringbox">
+<div class="ring" id="ringw" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#26332e" stroke-width="8"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#2fd27a" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5" style="transition:stroke-dashoffset .5s"/></svg>
+<div class="c"><div class="num" id="pct">0%</div><small id="cnt">0 / 0 gesehen</small></div></div>
+<div class="cd"><div class="num" id="days">18.12.</div><small id="dlab">Kinostart 2026</small><small id="perday" style="margin-top:6px"></small></div>
+</div></div></header>
+
+<main class="band"><div class="wrap">
+<div class="bar" role="group" aria-label="Filter">
+<button class="f" data-f="all" aria-pressed="true">Alle</button>
+<button class="f" data-f="p" aria-pressed="false">Pflicht</button>
+<button class="f" data-f="e" aria-pressed="false">Empfohlen</button>
+<button class="f" data-f="b" aria-pressed="false">Bonus</button>
+<button class="f" data-f="open" aria-pressed="false">Noch offen</button>
+<button class="f reset" id="reset">Zurücksetzen</button>
+</div>
+<div class="sortw" id="sortw" hidden><label for="sort">Sortieren</label><select id="sort"></select></div>
+<div id="out"><h2>Story-Chronologie</h2><p class="sub">So, wie die Handlung zeitlich abläuft – andere Universen am Ende.</p><div class="list"><details class="card"><summary><input type="checkbox" data-i="2" aria-label="Captain America: The First Avenger gesehen"><span class="t"><span class="pos">1.</span>Captain America: The First Avenger<em>2011 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Ursprung von Steve Rogers, Bucky Barnes und Peggy Carter.</div><div><b>Warum:</b> Bucky (Sebastian Stan) ist im Cast – seine ganze Geschichte beginnt hier.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="3" aria-label="The Avengers gesehen"><span class="t"><span class="pos">2.</span>The Avengers<em>2012 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Erstes Team-Up: Thor, Cap, Iron Man, Hulk, Black Widow, Hawkeye.</div><div><b>Warum:</b> Downey Jr. kehrt zurück – nur eben als Doom. Der Kontrast zu Tony Stark wirkt nur, wenn du die Avengers-Wurzeln kennst.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="15" aria-label="Avengers: Age of Ultron gesehen"><span class="t"><span class="pos">3.</span>Avengers: Age of Ultron<em>2015 · MCU</em></span><span class="tag e">Empfohlen</span></summary><div class="body"><div><b>Fakt:</b> Party im Avengers Tower, Ultron, Vision entsteht.</div><div><b>Warum:</b> Nötig, um die vier Avengers-Filme als Bogen zu sehen.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="16" aria-label="Captain America: Civil War gesehen"><span class="t"><span class="pos">4.</span>Captain America: Civil War<em>2016 · MCU</em></span><span class="tag e">Empfohlen</span></summary><div class="body"><div><b>Fakt:</b> Das Team zerbricht am Sokovia-Abkommen, Bucky-Konflikt eskaliert, Black Panther und Spider-Man debütieren.</div><div><b>Warum:</b> Zwischen Age of Ultron und Infinity War schauen – sonst wirkt der Zustand des Teams in Infinity War unverständlich.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="18" aria-label="Black Widow gesehen"><span class="t"><span class="pos">5.</span>Black Widow<em>2021 · MCU</em></span><span class="tag e">Empfohlen</span></summary><div class="body"><div><b>Fakt:</b> Führt Yelena Belova (Florence Pugh) und Red Guardian (David Harbour) ein.</div><div><b>Warum:</b> Beide sind zentrale Thunderbolts-Figuren in Doomsday. Post-Credit erst nach Endgame anschauen.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="4" aria-label="Avengers: Infinity War gesehen"><span class="t"><span class="pos">6.</span>Avengers: Infinity War<em>2018 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Thanos’ Snap löscht die Hälfte allen Lebens aus.</div><div><b>Warum:</b> Gleiche Regisseure (Russos), gleiche Größenordnung – Doomsday ist bewusst als Nachfolger dieses Event-Formats gebaut.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="5" aria-label="Avengers: Endgame gesehen"><span class="t"><span class="pos">7.</span>Avengers: Endgame<em>2019 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Tony stirbt, Steve übergibt den Schild an Sam, Thor zieht trauernd mit den Guardians los. Seit 25.09.2026 als „Endgame: Encore“ mit Zusatzmaterial wieder im Kino.</div><div><b>Warum:</b> Legt fest, wer nach der Infinity Saga noch übrig ist – die Ausgangslage für alles danach.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="6" aria-label="Loki (Staffel 1 + 2) gesehen"><span class="t"><span class="pos">8.</span>Loki (Staffel 1 + 2)<em>2021 · Serie</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Erklärt die TVA, die Zeitlinien und wie das Multiversum entstanden ist.</div><div><b>Warum:</b> Das wichtigste Erklärstück für das Multiversum. Mindestens das Finale von Staffel 2 („Glorious Purpose“) schauen.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="21" aria-label="WandaVision gesehen"><span class="t"><span class="pos">9.</span>WandaVision<em>2021 · Serie</em></span><span class="tag b">Bonus</span></summary><div class="body"><div><b>Fakt:</b> Wanda verändert die Realität, Agatha und das Darkhold.</div><div><b>Warum:</b> Laut TVLine eine der stärksten Folgen-Vorbereitungen – hilfreich für Multiverse of Madness.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="17" aria-label="The Falcon and the Winter Soldier gesehen"><span class="t"><span class="pos">10.</span>The Falcon and the Winter Soldier<em>2021 · Serie</em></span><span class="tag e">Empfohlen</span></summary><div class="body"><div><b>Fakt:</b> Sam ringt mit dem Schild, John Walker wird zu U.S. Agent.</div><div><b>Warum:</b> Erklärt, warum Sam Captain America wird, und führt Walker ein (Wyatt Russell, im Cast).</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="7" aria-label="Shang-Chi and the Legend of the Ten Rings gesehen"><span class="t"><span class="pos">11.</span>Shang-Chi and the Legend of the Ten Rings<em>2021 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Einführung von Shang-Chi und den Zehn Ringen.</div><div><b>Warum:</b> Simu Liu ist im Doomsday-Cast und in den Teasern zu sehen.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="8" aria-label="Spider-Man: No Way Home gesehen"><span class="t"><span class="pos">12.</span>Spider-Man: No Way Home<em>2021 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Ein missglückter Zauber reißt das Multiversum auf, Varianten aus anderen Welten tauchen auf.</div><div><b>Warum:</b> Zeigt erstmals im Großen, was passiert, wenn Universen kollidieren.</div><div><b>Streamen:</b> Netflix (nicht Disney+, Sony-Rechte – Verfügbarkeit wechselt, vorher kurz prüfen)</div></div></details><details class="card"><summary><input type="checkbox" data-i="9" aria-label="Doctor Strange in the Multiverse of Madness gesehen"><span class="t"><span class="pos">13.</span>Doctor Strange in the Multiverse of Madness<em>2022 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Führt „Incursions“ ein – Universen, die ineinanderkrachen und sich zerstören.</div><div><b>Warum:</b> Genau dieses Konzept steckt hinter der Comic-Vorlage Secret Wars. Strange selbst ist allerdings nicht im bestätigten Cast.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="10" aria-label="Black Panther: Wakanda Forever gesehen"><span class="t"><span class="pos">14.</span>Black Panther: Wakanda Forever<em>2022 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Shuri wird die neue Black Panther, Namor und Talokan werden eingeführt.</div><div><b>Warum:</b> Shuri (Letitia Wright), M’Baku (Winston Duke) und Namor (Tenoch Huerta) sind dabei – die Spannung zwischen Shuri und Namor ist ungeklärt.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="20" aria-label="Ant-Man and the Wasp: Quantumania gesehen"><span class="t"><span class="pos">15.</span>Ant-Man and the Wasp: Quantumania<em>2023 · MCU</em></span><span class="tag b">Bonus</span></summary><div class="body"><div><b>Fakt:</b> Scott Lang im Quantenreich, Kang wird eingeführt.</div><div><b>Warum:</b> Paul Rudd ist dabei. Inhaltlich eher Ballast: Kang wurde als Hauptschurke gestrichen und durch Doom ersetzt.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="19" aria-label="The Marvels gesehen"><span class="t"><span class="pos">16.</span>The Marvels<em>2023 · MCU</em></span><span class="tag e">Empfohlen</span></summary><div class="body"><div><b>Fakt:</b> Post-Credit-Szene zeigt Kelsey Grammer als Beast in einer X-Men-Welt.</div><div><b>Warum:</b> Grammer ist im Doomsday-Cast – das war der erste offene Hinweis auf die Fox-Mutanten im MCU.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="12" aria-label="Captain America: Brave New World gesehen"><span class="t"><span class="pos">17.</span>Captain America: Brave New World<em>2025 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Sam Wilson als offizieller Captain America, Danny Ramirez als neuer Falcon.</div><div><b>Warum:</b> Sam (Anthony Mackie) wird einer der Anführer der neuen Avengers.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="13" aria-label="Thunderbolts* gesehen"><span class="t"><span class="pos">18.</span>Thunderbolts*<em>2025 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Yelena, Bucky, Red Guardian, John Walker und Ghost werden am Ende als „New Avengers“ vermarktet.</div><div><b>Warum:</b> Fast das ganze Team ist im Doomsday-Cast – das ist quasi die Vorgeschichte der aktuellen Avengers.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="0" aria-label="X-Men gesehen"><span class="t"><span class="pos">19.</span>X-Men<em>2000 · Fox-Film</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Die Fox-Mutanten kehren zurück: Patrick Stewart (Professor X), Ian McKellen (Magneto), James Marsden (Cyclops) und Rebecca Romijn (Mystique) sind im bestätigten Cast.</div><div><b>Warum:</b> Ohne die Beziehung Xavier ↔ Magneto fehlt dir das emotionale Fundament der X-Men-Seite.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="1" aria-label="X2 gesehen"><span class="t"><span class="pos">20.</span>X2<em>2003 · Fox-Film</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Führt Nightcrawler ein – Alan Cumming spielt ihn in Doomsday erneut.</div><div><b>Warum:</b> Bester Teil der alten Trilogie und vertieft die Mutanten-Konflikte, die Doomsday aufgreift.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="22" aria-label="X-Men: Days of Future Past gesehen"><span class="t"><span class="pos">21.</span>X-Men: Days of Future Past<em>2014 · Fox-Film</em></span><span class="tag b">Bonus</span></summary><div class="body"><div><b>Fakt:</b> Altes und junges X-Men-Ensemble, Zeitreise-Plot.</div><div><b>Warum:</b> Nicht zwingend, aber schließt die Stewart/McKellen-Ära emotional ab.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="11" aria-label="Deadpool &amp; Wolverine gesehen"><span class="t"><span class="pos">22.</span>Deadpool &amp; Wolverine<em>2024 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Spielt in der „Void“, wo vergessene Fox-Figuren landen – inklusive Gambit.</div><div><b>Warum:</b> Channing Tatum ist als Gambit in Doomsday bestätigt. Brücke zwischen Fox-Welt und MCU.</div><div><b>Streamen:</b> Disney+</div></div></details><details class="card"><summary><input type="checkbox" data-i="14" aria-label="The Fantastic Four: First Steps gesehen"><span class="t"><span class="pos">23.</span>The Fantastic Four: First Steps<em>2025 · MCU</em></span><span class="tag p">Pflicht</span></summary><div class="body"><div><b>Fakt:</b> Reed, Sue, Johnny und Ben auf Erde-828. Die Post-Credit-Szene teasert Doctor Doom.</div><div><b>Warum:</b> Der direkteste Vorläufer: Doom ist im Comic der Erzfeind der Fantastic Four, die mitten in Doomsday stehen.</div><div><b>Streamen:</b> Disney+</div></div></details></div></div>
+<div class="tally" aria-hidden="true"></div>
+<p class="note">Streaming Deutschland: alles auf Disney+, Spider-Man: No Way Home auf Netflix. Story-Chronologie folgt der MCU-Zeitlinie; Fox-X-Men-Welt, Deadpool & Wolverine und Erde-828 (Fantastic Four) spielen in anderen Universen und stehen deshalb am Ende. Klick auf einen Titel klappt Fakten &amp; Begründung auf. Enthält leichte Spoiler zu älteren Filmen.</p>
+</div></main>
+
+<script>
+{
+const D=[
+// Pflicht
+["p","X-Men",2000,"Fox-Film","Die Fox-Mutanten kehren zurück: Patrick Stewart (Professor X), Ian McKellen (Magneto), James Marsden (Cyclops) und Rebecca Romijn (Mystique) sind im bestätigten Cast.","Ohne die Beziehung Xavier ↔ Magneto fehlt dir das emotionale Fundament der X-Men-Seite."],
+["p","X2",2003,"Fox-Film","Führt Nightcrawler ein – Alan Cumming spielt ihn in Doomsday erneut.","Bester Teil der alten Trilogie und vertieft die Mutanten-Konflikte, die Doomsday aufgreift."],
+["p","Captain America: The First Avenger",2011,"MCU","Ursprung von Steve Rogers, Bucky Barnes und Peggy Carter.","Bucky (Sebastian Stan) ist im Cast – seine ganze Geschichte beginnt hier."],
+["p","The Avengers",2012,"MCU","Erstes Team-Up: Thor, Cap, Iron Man, Hulk, Black Widow, Hawkeye.","Downey Jr. kehrt zurück – nur eben als Doom. Der Kontrast zu Tony Stark wirkt nur, wenn du die Avengers-Wurzeln kennst."],
+["p","Avengers: Infinity War",2018,"MCU","Thanos’ Snap löscht die Hälfte allen Lebens aus.","Gleiche Regisseure (Russos), gleiche Größenordnung – Doomsday ist bewusst als Nachfolger dieses Event-Formats gebaut."],
+["p","Avengers: Endgame",2019,"MCU","Tony stirbt, Steve übergibt den Schild an Sam, Thor zieht trauernd mit den Guardians los. Seit 25.09.2026 als „Endgame: Encore“ mit Zusatzmaterial wieder im Kino.","Legt fest, wer nach der Infinity Saga noch übrig ist – die Ausgangslage für alles danach."],
+["p","Loki (Staffel 1 + 2)",2021,"Serie","Erklärt die TVA, die Zeitlinien und wie das Multiversum entstanden ist.","Das wichtigste Erklärstück für das Multiversum. Mindestens das Finale von Staffel 2 („Glorious Purpose“) schauen."],
+["p","Shang-Chi and the Legend of the Ten Rings",2021,"MCU","Einführung von Shang-Chi und den Zehn Ringen.","Simu Liu ist im Doomsday-Cast und in den Teasern zu sehen."],
+["p","Spider-Man: No Way Home",2021,"MCU","Ein missglückter Zauber reißt das Multiversum auf, Varianten aus anderen Welten tauchen auf.","Zeigt erstmals im Großen, was passiert, wenn Universen kollidieren."],
+["p","Doctor Strange in the Multiverse of Madness",2022,"MCU","Führt „Incursions“ ein – Universen, die ineinanderkrachen und sich zerstören.","Genau dieses Konzept steckt hinter der Comic-Vorlage Secret Wars. Strange selbst ist allerdings nicht im bestätigten Cast."],
+["p","Black Panther: Wakanda Forever",2022,"MCU","Shuri wird die neue Black Panther, Namor und Talokan werden eingeführt.","Shuri (Letitia Wright), M’Baku (Winston Duke) und Namor (Tenoch Huerta) sind dabei – die Spannung zwischen Shuri und Namor ist ungeklärt."],
+["p","Deadpool & Wolverine",2024,"MCU","Spielt in der „Void“, wo vergessene Fox-Figuren landen – inklusive Gambit.","Channing Tatum ist als Gambit in Doomsday bestätigt. Brücke zwischen Fox-Welt und MCU."],
+["p","Captain America: Brave New World",2025,"MCU","Sam Wilson als offizieller Captain America, Danny Ramirez als neuer Falcon.","Sam (Anthony Mackie) wird einer der Anführer der neuen Avengers."],
+["p","Thunderbolts*",2025,"MCU","Yelena, Bucky, Red Guardian, John Walker und Ghost werden am Ende als „New Avengers“ vermarktet.","Fast das ganze Team ist im Doomsday-Cast – das ist quasi die Vorgeschichte der aktuellen Avengers."],
+["p","The Fantastic Four: First Steps",2025,"MCU","Reed, Sue, Johnny und Ben auf Erde-828. Die Post-Credit-Szene teasert Doctor Doom.","Der direkteste Vorläufer: Doom ist im Comic der Erzfeind der Fantastic Four, die mitten in Doomsday stehen."],
+// Empfohlen
+["e","Avengers: Age of Ultron",2015,"MCU","Party im Avengers Tower, Ultron, Vision entsteht.","Nötig, um die vier Avengers-Filme als Bogen zu sehen."],
+["e","Captain America: Civil War",2016,"MCU","Das Team zerbricht am Sokovia-Abkommen, Bucky-Konflikt eskaliert, Black Panther und Spider-Man debütieren.","Zwischen Age of Ultron und Infinity War schauen – sonst wirkt der Zustand des Teams in Infinity War unverständlich."],
+["e","The Falcon and the Winter Soldier",2021,"Serie","Sam ringt mit dem Schild, John Walker wird zu U.S. Agent.","Erklärt, warum Sam Captain America wird, und führt Walker ein (Wyatt Russell, im Cast)."],
+["e","Black Widow",2021,"MCU","Führt Yelena Belova (Florence Pugh) und Red Guardian (David Harbour) ein.","Beide sind zentrale Thunderbolts-Figuren in Doomsday. Post-Credit erst nach Endgame anschauen."],
+["e","The Marvels",2023,"MCU","Post-Credit-Szene zeigt Kelsey Grammer als Beast in einer X-Men-Welt.","Grammer ist im Doomsday-Cast – das war der erste offene Hinweis auf die Fox-Mutanten im MCU."],
+// Bonus
+["b","Ant-Man and the Wasp: Quantumania",2023,"MCU","Scott Lang im Quantenreich, Kang wird eingeführt.","Paul Rudd ist dabei. Inhaltlich eher Ballast: Kang wurde als Hauptschurke gestrichen und durch Doom ersetzt."],
+["b","WandaVision",2021,"Serie","Wanda verändert die Realität, Agatha und das Darkhold.","Laut TVLine eine der stärksten Folgen-Vorbereitungen – hilfreich für Multiverse of Madness."],
+["b","X-Men: Days of Future Past",2014,"Fox-Film","Altes und junges X-Men-Ensemble, Zeitreise-Plot.","Nicht zwingend, aber schließt die Stewart/McKellen-Ära emotional ab."]
+];
+const SW=i=>i===8?"Netflix (nicht Disney+, Sony-Rechte – Verfügbarkeit wechselt, vorher kurz prüfen)":"Disney+";
+const REL=[200007,200305,201107,201205,201804,201904,202106,202109,202112,202205,202211,202407,202502,202505,202507,201505,201605,202103,202107,202311,202302,202101,201405];
+const CHR=[2,3,15,16,18,4,5,6,21,17,7,8,9,10,20,19,12,13,0,1,22,11,14];
+const SORTS={chrono:"Story-Chronologie",tier:"Wichtigkeit (Pflicht zuerst)",rel:"Erscheinungsdatum",new:"Neueste zuerst",abc:"Alphabetisch"};
+const L={p:["p","Pflicht"],e:["e","Empfohlen"],b:["b","Bonus"]};
+const T={p:["Pflicht","Ohne diese 15 fehlt dir im Kino der Durchblick."],e:["Empfohlen","Machen die Geschichte runder."],b:["Bonus","Nur wenn du Zeit hast."]};
+let seen={};try{seen=JSON.parse(localStorage.getItem("dd-seen")||"{}")}catch(e){}
+let filter="all",sort="chrono";try{sort=localStorage.getItem("dd-sort2")||"chrono"}catch(e){}
+if(!SORTS[sort])sort="chrono";
+const out=document.getElementById("out");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const save=()=>{try{localStorage.setItem("dd-seen",JSON.stringify(seen))}catch(e){}};
+const card=(d,i,pos)=>`<details class="card${seen[i]?" done":""}"><summary><input type="checkbox" data-i="${i}" ${seen[i]?"checked":""} aria-label="${esc(d[1])} gesehen"><span class="t">${pos?`<span class="pos">${pos}.</span>`:""}${esc(d[1])}<em>${d[2]} · ${esc(d[3])}</em></span><span class="tag ${L[d[0]][0]}">${L[d[0]][1]}</span></summary><div class="body"><div><b>Fakt:</b> ${esc(d[4])}</div><div><b>Warum:</b> ${esc(d[5])}</div><div><b>Streamen:</b> ${SW(i)}</div></div></details>`;
+const keep=(d,i)=>(filter==="all"||filter==="open"||filter===d[0])&&(filter!=="open"||!seen[i]);
+function render(){
+  let html="";
+  if(sort==="tier"){
+    for(const k of ["p","e","b"]){
+      const items=D.map((d,i)=>[d,i]).filter(([d,i])=>d[0]===k&&keep(d,i));
+      if(!items.length)continue;
+      html+=`<h2>${T[k][0]}</h2><p class="sub">${T[k][1]}</p><div class="list">`+items.map(([d,i])=>card(d,i)).join("")+`</div>`;
+    }
+  }else{
+    let order=D.map((d,i)=>i);
+    if(sort==="chrono")order=CHR.slice();
+    if(sort==="rel")order.sort((a,b)=>REL[a]-REL[b]);
+    if(sort==="new")order.sort((a,b)=>REL[b]-REL[a]);
+    if(sort==="abc")order.sort((a,b)=>D[a][1].localeCompare(D[b][1],"de"));
+    const items=order.map((i,n)=>[D[i],i,n+1]).filter(([d,i])=>keep(d,i));
+    if(items.length)html=`<h2>${SORTS[sort]}</h2><p class="sub">${sort==="chrono"?"So, wie die Handlung zeitlich abläuft – andere Universen am Ende.":"Alle Stufen gemischt, die Farbmarke zeigt Pflicht, Empfohlen oder Bonus."}</p><div class="list">`+items.map(([d,i,n])=>card(d,i,sort==="abc"?0:n)).join("")+`</div>`;
+  }
+  out.innerHTML=html||`<p class="sub">Alles gesehen – du bist bereit.</p>`;
+  stats();
+}
+function stats(){
+  const n=D.length,c=D.filter((d,i)=>seen[i]).length,p=Math.round(c/n*100);
+  document.getElementById("pct").textContent=p+"%";
+  document.getElementById("cnt").textContent=`${c} / ${n} gesehen`;
+  document.getElementById("arc").style.strokeDashoffset=276.5*(1-c/n);
+  const days=Math.max(0,Math.ceil((new Date(2026,11,18)-new Date())/864e5));
+  document.getElementById("days").textContent=days;document.getElementById("dlab").textContent=days===1?"Tag bis zum Kinostart":"Tage bis zum Kinostart";
+  const pf=D.filter((d,i)=>d[0]==="p"&&!seen[i]).length;
+  document.getElementById("perday").textContent=days?`Pflicht offen: ${pf} → ca. ${(pf/days).toFixed(1)} pro Tag`:"";
+}
+out.addEventListener("click",e=>{if(e.target.matches("input[type=checkbox]"))e.stopPropagation()});
+out.addEventListener("change",e=>{const i=e.target.dataset.i;if(i==null)return;if(e.target.checked)seen[i]=1;else delete seen[i];save();e.target.closest(".card").classList.toggle("done",e.target.checked);stats();if(filter==="open")setTimeout(render,300)});
+document.querySelectorAll("button.f[data-f]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;document.querySelectorAll("button.f[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
+document.getElementById("reset").addEventListener("click",()=>{seen={};save();render()});
+document.getElementById("ringw").hidden=false;
+const sel=document.getElementById("sort");sel.innerHTML=Object.entries(SORTS).map(([k,v])=>`<option value="${k}"${k===sort?" selected":""}>${v}</option>`).join("");document.getElementById("sortw").hidden=false;
+sel.addEventListener("change",()=>{sort=sel.value;try{localStorage.setItem("dd-sort2",sort)}catch(e){}render()});
+render();
+}
+</script>
+</body></html>
